@@ -7,9 +7,9 @@ public class ClickParticle : MonoBehaviour
     [SerializeField] private TMP_Text _clickText;
     [SerializeField] private RectTransform _rect;
     
-    public void SetValue(string val)
+    public void SetValue(double val)
     {
-        _clickText.text = val;
+        _clickText.text = MoneyFormat.GetFormat(val);
     }
     public void Start()
     {

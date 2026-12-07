@@ -35,7 +35,7 @@ public class MenuManager : MonoBehaviour
         particle.transform.position = new Vector2(
             Random.Range(_clickerVisual.position.x - _clickerVisual.sizeDelta.x/2f, _clickerVisual.position.x + _clickerVisual.sizeDelta.x/2f),
             Random.Range(_clickerVisual.position.y - _clickerVisual.sizeDelta.y/2f, _clickerVisual.position.y + _clickerVisual.sizeDelta.y/2f));
-        particle.SetValue($"+{Random.Range(1, 1000):F2}$");
+        particle.SetValue(Random.Range(1, 1000));
     }
     public void Start()
     {

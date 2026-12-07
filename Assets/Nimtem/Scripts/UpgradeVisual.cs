@@ -13,11 +13,11 @@ public sealed class UpgradeVisual : MonoBehaviour
     [SerializeField] private Image _effectImg;
     private UpgradeData _myData;
     private int _timesOwned;
-    private float _cost;
+    private double _cost;
     private GameManager _gameManager;
     public void TryBuyUpgrade()
     {
-        float money = _gameManager.Money;
+        double money = _gameManager.Money;
         if (money >= _cost)
         {
             switch (_myData.upgradeType)
@@ -61,16 +61,16 @@ public sealed class UpgradeVisual : MonoBehaviour
         switch (data.upgradeType)
         {
             case UpgradeType.cps:
-                _powerText.text = $"CPS: {data.DataPower}";
+                _powerText.text = $"CPS: {MoneyFormat.GetFormat(data.DataPower)}";
                 break;
             case UpgradeType.clickPower:
-                _powerText.text = $"Power: {data.DataPower}";
+                _powerText.text = $"Power: {MoneyFormat.GetFormat(data.DataPower)}";
                 break;
         }
     }
     private void SetCostText()
     {
-        _costText.text = $"{_cost.ToString("F2")}$";
+        _costText.text = MoneyFormat.GetFormat(_cost);
     }
     private void UpdateOwnedText()
     {
