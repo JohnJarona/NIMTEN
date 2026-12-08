@@ -2564,7 +2564,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -3660,57 +3660,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1344323641}
   m_CullTransparentMesh: 1
---- !u!1 &1358643788
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1358643790}
-  - component: {fileID: 1358643789}
-  m_Layer: 0
-  m_Name: UIManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1358643789
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1358643788}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ff27732dce3ff1469e077b69990e8b2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClickerButton
-  _upgradeVisualPrefab: {fileID: 3549564902850249254, guid: 55ba397533a87714cbb19dc4b6ade5cf, type: 3}
-  _upgradesRoot: {fileID: 2061292565}
-  _shopRect: {fileID: 1115947304}
-  _gameManager: {fileID: 1576286937}
-  _moneyText: {fileID: 1182063291}
-  _boarderRect: {fileID: 1047418068}
-  _toggle: {fileID: 2109204962}
---- !u!4 &1358643790
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1358643788}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1364089166
 GameObject:
   m_ObjectHideFlags: 0
@@ -4120,6 +4069,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d44bbfee77951b4495b09bcfcebf5bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClickerButton
+  _upgradeVisualPrefab: {fileID: 3549564902850249254, guid: 55ba397533a87714cbb19dc4b6ade5cf, type: 3}
+  _upgradesRoot: {fileID: 2061292565}
+  _shopRect: {fileID: 1115947304}
+  _moneyText: {fileID: 1182063291}
+  _boarderRect: {fileID: 1047418068}
+  _toggle: {fileID: 2109204962}
   _allUpgades:
   - upgrades:
     - {fileID: 11400000, guid: 35c57673ed4bd7e48a582e8ad5a153d1, type: 2}
@@ -4160,7 +4115,6 @@ MonoBehaviour:
   - upgrades:
     - {fileID: 11400000, guid: c233e12d208854045933101559e78ca6, type: 2}
     - {fileID: 11400000, guid: 6f04a1ce09c90a84b96880f847c2790c, type: 2}
-  _uiManager: {fileID: 1358643789}
   _clickerVisual: {fileID: 933856655}
   _clickerImageBlink: {fileID: 836068656}
   _clickParticlePrefab: {fileID: 2553453465486683505, guid: 427e3350192d5be4b862f6e0f1d56399, type: 3}
@@ -4172,6 +4126,7 @@ MonoBehaviour:
   _comboStartCol: {r: 0.3453626, g: 1, b: 0, a: 1}
   _comboEndCol: {r: 0, g: 1, b: 0.9932029, a: 1}
   _comboMaxValue: 40
+  _prestigeButtonObj: {fileID: 350437447}
   _prestigeCostText: {fileID: 570197210}
   _prestigeTimesText: {fileID: 260533204}
   _prestigeMultText: {fileID: 259343725}
@@ -4903,7 +4858,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -5392,8 +5347,8 @@ MonoBehaviour:
   OnToggle:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1358643789}
-        m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
+      - m_Target: {fileID: 1576286937}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
         m_MethodName: OpenShop
         m_Mode: 1
         m_Arguments:
@@ -5407,8 +5362,8 @@ MonoBehaviour:
   OffToggle:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1358643789}
-        m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
+      - m_Target: {fileID: 1576286937}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
         m_MethodName: CloseShop
         m_Mode: 6
         m_Arguments:
@@ -5427,6 +5382,5 @@ SceneRoots:
   - {fileID: 1706178771}
   - {fileID: 619394802}
   - {fileID: 1576286938}
-  - {fileID: 1358643790}
   - {fileID: 1004546810}
   - {fileID: 2097346240}

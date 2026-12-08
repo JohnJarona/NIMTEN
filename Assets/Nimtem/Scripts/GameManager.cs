@@ -11,8 +11,16 @@ using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
+    //Unity
+    [SerializeField] private UpgradeVisual _upgradeVisualPrefab;
+    [SerializeField] private RectTransform _upgradesRoot;
+    [SerializeField] private RectTransform _shopRect;
+    [SerializeField] private TMP_Text _moneyText;
+    [SerializeField] private RectTransform _boarderRect;
+    [SerializeField] private CustomToggle _toggle;
+    private List<UpgradeVisual> allCreatedUpgrades = new();
+    //Game
     [SerializeField] private List<UpgradeStruct> _allUpgades;
-    [SerializeField] private UIManager _uiManager;
     [SerializeField] private RectTransform _clickerVisual;
     [SerializeField] private Image _clickerImageBlink;
     [SerializeField] private ClickParticle _clickParticlePrefab;
@@ -26,6 +34,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Color _comboEndCol;
     [SerializeField] private int _comboMaxValue;
     //prestige
+    [SerializeField] private GameObject _prestigeButtonObj;
     [SerializeField] private TMP_Text _prestigeCostText;
     [SerializeField] private TMP_Text _prestigeTimesText;
     [SerializeField] private TMP_Text _prestigeMultText;
@@ -50,11 +59,11 @@ public class GameManager : MonoBehaviour
     private float _comboDownVal;
     private float _prestigeMult = 1f;
     private float _prestigeTimes;
-    private double _prestigeCost = 250000;
+    private double _prestigeCost = 500000;
     private double _moneyTotal;
     private double _upgradesTotal;
     private double _timePlayed;
-    private double _endGameCost = 1e21;
+    private double _endGameCost = 1e24;
     public void BuyUpgrade()
     {
         _upgradesTotal++;
@@ -69,15 +78,16 @@ public class GameManager : MonoBehaviour
     }
     public void UpdatePrestige()
     {
-        _uiManager.CloseShop(false);
+        if (_prestigeTimes == 10) _prestigeButtonObj.SetActive(false);
+        CloseShop(false);
         _prestigeObj.SetActive(_prestigeTimes != 0);
         if (_prestigeTimes > 2)
         {
             _endgameObj.SetActive(true);
-            _endgameCostText.text = MoneyFormat.GetFormat(_endGameCost);
+            UpdateEndCostText();
         }
         _prestigeMultText.text = $"{_prestigeMult:F2}x";
-        _prestigeCostText.text = MoneyFormat.GetFormat(_prestigeCost);
+        UpdatePrestigeCostText();
         string pSymbol = _prestigeTimes switch
         {
             1 => "I",
@@ -99,7 +109,7 @@ public class GameManager : MonoBehaviour
             upgradesWithP.AddRange(_allUpgades[i].upgrades);
         }
         upgradesWithP = upgradesWithP.OrderByDescending(up => up.upgradeType).ThenBy(up => up.DataPower).ToList();
-        _uiManager.SetupAllUpgrades(upgradesWithP);
+        SetupAllUpgrades(upgradesWithP);
         _prestigeTimesText.text = "Prestige: " + pSymbol;
         _prestigeFlashSymbolText.text = pSymbol;
         _comboVal = 0;
@@ -111,7 +121,7 @@ public class GameManager : MonoBehaviour
         {
             _prestigeMult *= 2;
             _prestigeTimes++;
-            _prestigeCost *= 10;
+            _prestigeCost *= 15;
             SetClickPower(1);
             SetCPS(0);
             SetMoney(0);
@@ -126,7 +136,7 @@ public class GameManager : MonoBehaviour
     public void SetMoney(double val)
     {
         Money = val;
-        _uiManager.SetMoneyText(val, CPS);
+        SetMoneyText(val, CPS);
     }
     public void SetClickPower(double val)
     {
@@ -135,7 +145,7 @@ public class GameManager : MonoBehaviour
     public void SetCPS(double val)
     {
         CPS = val;
-        _uiManager.SetMoneyText(Money, val * _prestigeMult);
+        SetMoneyText(Money, val * _prestigeMult);
     }
     public void Click()
     {
@@ -176,7 +186,7 @@ public class GameManager : MonoBehaviour
         _endgameObj.SetActive(false);
         UpdatePrestige();
         StartCoroutine(CoGameloop());
-        _uiManager.SetupAllUpgrades(_allUpgades[0].upgrades);
+        SetupAllUpgrades(_allUpgades[0].upgrades);
         SetMoney(0);
         SetCPS(0);
         SetClickPower(1);
@@ -185,6 +195,12 @@ public class GameManager : MonoBehaviour
         _statsTotalMoneyText.text = $"Total money: {MoneyFormat.GetFormat(_moneyTotal)}";
         _statsTotalTimeText.text = "Time played: 00:00";
         _statsUpgradesTotalText.text = $"Upgrades purchased: 0";
+
+
+        CloseShop(false);
+        Vector2 pos = _boarderRect.anchoredPosition;
+        _boarderRect.anchoredPosition = new Vector2(0, _boarderRect.rect.height);
+        _boarderRect.DOMoveY(pos.y, 1f).SetEase(Ease.OutCirc);
     }
     public void Update()
     {
@@ -194,7 +210,11 @@ public class GameManager : MonoBehaviour
             UpdateComboMetr();
         }
         _timePlayed += Time.deltaTime;
-        _statsTotalTimeText.text = $"Time played: {_timePlayed / 60 % 60:00}:{_timePlayed % 60:00}";
+        _statsTotalTimeText.text = $"Time played: {Math.Floor(_timePlayed / 60f) % 60:00}:{Math.Floor(_timePlayed) % 60:00}";
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            Click();
+        }
     }
     public void LateUpdate()
     {
@@ -218,5 +238,51 @@ public class GameManager : MonoBehaviour
             _statsTotalMoneyText.text = $"Total money: {MoneyFormat.GetFormat(_moneyTotal)}";
             yield return new WaitForSeconds(_glInterval);
         }
+    }
+    public void OpenShop()
+    {
+        _shopRect.DOKill();
+        _shopRect.DOAnchorPosX(0, 1f).SetEase(Ease.OutCirc);
+    }
+    public void CloseShop(bool withAnim = false)
+    {
+        _toggle.SetState(false);
+        _shopRect.DOKill();
+        _shopRect.DOAnchorPosX(-_shopRect.sizeDelta.x, withAnim ? 1f : 0f).SetEase(Ease.OutCirc);
+    }
+    public void SetupAllUpgrades(List<UpgradeData> allUpgrades)
+    {
+        foreach(UpgradeVisual upVis in allCreatedUpgrades)
+        {
+            Destroy(upVis.gameObject);
+        }
+        allCreatedUpgrades.Clear();
+        foreach(UpgradeData upgradeData in allUpgrades)
+        {
+            UpgradeVisual upgradeObj = GameObject.Instantiate(_upgradeVisualPrefab, _upgradesRoot);
+            upgradeObj.Setup(this, upgradeData);
+            allCreatedUpgrades.Add(upgradeObj);
+        }
+    }
+    public void UpdatePrestigeCostText()
+    {
+        string str = $"{MoneyFormat.GetFormat(_prestigeCost)} ({Math.Min(Money/_prestigeCost*100, 100):F2}%)";
+        _prestigeCostText.text = str;
+    }
+    public void UpdateEndCostText()
+    {
+        string str = $"{MoneyFormat.GetFormat(_endGameCost)} ({Math.Min(Money/_endGameCost*100, 100):F3}%)";
+        _endgameCostText.text = str;
+    }
+    public void SetMoneyText(double value, double cps)
+    {
+        
+        string text = MoneyFormat.GetFormat(value);
+        if (cps != 0){
+            text = $"{text} (+{MoneyFormat.GetFormat(cps)}/s)";
+        }
+        UpdatePrestigeCostText();
+        UpdateEndCostText();
+        _moneyText.text = text;
     }
 }
