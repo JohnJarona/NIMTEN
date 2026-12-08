@@ -26,7 +26,7 @@ public sealed class UIManager : MonoBehaviour
         _shopRect.DOKill();
         _shopRect.DOAnchorPosX(-_shopRect.sizeDelta.x, withAnim ? 1f : 0f).SetEase(Ease.OutCirc);
     }
-    public void SetupAllUpgrades(UpgradeData[] allUpgrades)
+    public void SetupAllUpgrades(List<UpgradeData> allUpgrades)
     {
         foreach(UpgradeVisual upVis in allCreatedUpgrades)
         {

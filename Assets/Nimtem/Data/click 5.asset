@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9379ca73290bc74da4f94cda639bd92, type: 3}
   m_Name: click 5
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  IconSpr: {fileID: 7362465455875783212, guid: 65e336341c61eee47940b30b8d99c6b1, type: 3}
   upgradeType: 1
   NameOfUpgrade: S Tier click
   UpgradeCost: 500000

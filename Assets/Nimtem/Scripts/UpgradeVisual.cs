@@ -11,6 +11,9 @@ public sealed class UpgradeVisual : MonoBehaviour
     [SerializeField] private TMP_Text _powerText;
     [SerializeField] private RectTransform _effectRect;
     [SerializeField] private Image _effectImg;
+    [SerializeField] private Image _iconImg;
+    [SerializeField] private AudioSource _audBuySource;
+    [SerializeField] private AudioSource _audCantBuySource;
     private UpgradeData _myData;
     private int _timesOwned;
     private double _cost;
@@ -20,6 +23,8 @@ public sealed class UpgradeVisual : MonoBehaviour
         double money = _gameManager.Money;
         if (money >= _cost)
         {
+            _audBuySource.Play();
+            _gameManager.BuyUpgrade();
             switch (_myData.upgradeType)
             {
                 case UpgradeType.cps:
@@ -45,6 +50,7 @@ public sealed class UpgradeVisual : MonoBehaviour
         }
         else
         {
+            _audCantBuySource.Play();
             _costText.color = Color.red;
             _costText.DOKill();
             _costText.DOColor(Color.white, 1f);
@@ -57,6 +63,8 @@ public sealed class UpgradeVisual : MonoBehaviour
         UpdateOwnedText();
         _nameOfUpgradeText.text = data.NameOfUpgrade;
         _cost = data.UpgradeCost;
+        _iconImg.sprite = data.IconSpr;
+        if (data.IconSpr != null) _iconImg.color = Color.white;
         SetCostText();
         switch (data.upgradeType)
         {

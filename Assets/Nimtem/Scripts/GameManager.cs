@@ -1,15 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] private UpgradeData[] _allUpgades;
+    [SerializeField] private List<UpgradeStruct> _allUpgades;
     [SerializeField] private UIManager _uiManager;
     [SerializeField] private RectTransform _clickerVisual;
     [SerializeField] private Image _clickerImageBlink;
@@ -30,6 +32,16 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject _prestigeObj;
     [SerializeField] private CanvasGroup _prestigeFlashCanG;
     [SerializeField] private TMP_Text _prestigeFlashSymbolText;
+    //Stats
+    [SerializeField] private TMP_Text _statsTotalTimeText;
+    [SerializeField] private TMP_Text _statsUpgradesTotalText;
+    [SerializeField] private TMP_Text _statsTotalMoneyText;
+    //End
+    [SerializeField] private GameObject _endgameObj;
+    [SerializeField] private TMP_Text _endgameCostText;
+    //audio
+    [SerializeField] private AudioSource _clickSource;
+    [SerializeField] private AudioSource _prestigeSource;
     public double Money { get; private set; }
     public double ClickPower { get; private set; }
     public double CPS { get; private set; }
@@ -38,11 +50,32 @@ public class GameManager : MonoBehaviour
     private float _comboDownVal;
     private float _prestigeMult = 1f;
     private float _prestigeTimes;
-    private double _prestigeCost = 1000000;
+    private double _prestigeCost = 250000;
+    private double _moneyTotal;
+    private double _upgradesTotal;
+    private double _timePlayed;
+    private double _endGameCost = 1e21;
+    public void BuyUpgrade()
+    {
+        _upgradesTotal++;
+        _statsUpgradesTotalText.text = $"Upgrades purchased: {_upgradesTotal}";
+    }
+    public void TryEndGame()
+    {
+        if (Money > _endGameCost)
+        {
+            SceneManager.LoadScene(2);
+        }
+    }
     public void UpdatePrestige()
     {
         _uiManager.CloseShop(false);
         _prestigeObj.SetActive(_prestigeTimes != 0);
+        if (_prestigeTimes > 2)
+        {
+            _endgameObj.SetActive(true);
+            _endgameCostText.text = MoneyFormat.GetFormat(_endGameCost);
+        }
         _prestigeMultText.text = $"{_prestigeMult:F2}x";
         _prestigeCostText.text = MoneyFormat.GetFormat(_prestigeCost);
         string pSymbol = _prestigeTimes switch
@@ -59,8 +92,18 @@ public class GameManager : MonoBehaviour
             10 => "X",
             _ => _prestigeTimes.ToString()
         };
+        List<UpgradeData> upgradesWithP = new();
+        for(int i = 0; i < _prestigeTimes+1; i++)
+        {
+            if (i > _allUpgades.Count-1) break;
+            upgradesWithP.AddRange(_allUpgades[i].upgrades);
+        }
+        upgradesWithP = upgradesWithP.OrderByDescending(up => up.upgradeType).ThenBy(up => up.DataPower).ToList();
+        _uiManager.SetupAllUpgrades(upgradesWithP);
         _prestigeTimesText.text = "Prestige: " + pSymbol;
         _prestigeFlashSymbolText.text = pSymbol;
+        _comboVal = 0;
+        UpdateComboMetr();
     }
     public void TryDoPrestige()
     {
@@ -74,6 +117,7 @@ public class GameManager : MonoBehaviour
             SetMoney(0);
 
             UpdatePrestige();
+            _prestigeSource.Play();
             _prestigeFlashCanG.alpha = 1;
             _prestigeFlashCanG.DOFade(0, 10f);
         }
@@ -91,18 +135,20 @@ public class GameManager : MonoBehaviour
     public void SetCPS(double val)
     {
         CPS = val;
-        _uiManager.SetMoneyText(Money, val);
+        _uiManager.SetMoneyText(Money, val * _prestigeMult);
     }
     public void Click()
     {
+        _clickSource.Play();
         _comboDownVal = 0;
         
         UpdateComboMetr();
-        float comboBonus = 1 + (_comboVal * 1.5f / _comboMaxValue);
+        float comboBonus = 1 + (_comboVal * 4f / _comboMaxValue);
         _comboVal += 1f;
         double addMoney = ClickPower * comboBonus * _prestigeMult;
         
         SetMoney(Money + addMoney);
+        _moneyTotal += addMoney;
         _clickerVisual.DOKill();
         _clickerImageBlink.DOKill();
         _clickerVisual.eulerAngles = Vector3.zero;
@@ -120,21 +166,25 @@ public class GameManager : MonoBehaviour
         _comboTextRect.DOScale(Vector3.one, 1f).SetEase(Ease.OutCirc);
         ClickParticle particle = GameObject.Instantiate(_clickParticlePrefab, _clickParticleRoot);
         
-        Vector3 pos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector3 pos = Camera.main.ScreenToWorldPoint(Utils.MousePosition());
         pos.z = 0;
         particle.transform.position = pos;
         particle.SetValue(addMoney);
     }
     public void Start()
     {
+        _endgameObj.SetActive(false);
         UpdatePrestige();
         StartCoroutine(CoGameloop());
-        _uiManager.SetupAllUpgrades(_allUpgades);
+        _uiManager.SetupAllUpgrades(_allUpgades[0].upgrades);
         SetMoney(0);
         SetCPS(0);
         SetClickPower(1);
         _comboSlider.maxValue = _comboMaxValue;
         UpdateComboMetr();
+        _statsTotalMoneyText.text = $"Total money: {MoneyFormat.GetFormat(_moneyTotal)}";
+        _statsTotalTimeText.text = "Time played: 00:00";
+        _statsUpgradesTotalText.text = $"Upgrades purchased: 0";
     }
     public void Update()
     {
@@ -143,10 +193,12 @@ public class GameManager : MonoBehaviour
             _comboVal += - _comboDownVal * Time.deltaTime;
             UpdateComboMetr();
         }
+        _timePlayed += Time.deltaTime;
+        _statsTotalTimeText.text = $"Time played: {_timePlayed / 60 % 60:00}:{_timePlayed % 60:00}";
     }
     public void LateUpdate()
     {
-        _comboDownVal += 0.025f;
+        _comboDownVal += 0.005f;
     }
     public void UpdateComboMetr()
     {
@@ -154,14 +206,16 @@ public class GameManager : MonoBehaviour
         Color col = Color.Lerp(_comboStartCol, _comboEndCol, _comboVal / _comboMaxValue);
         _comboImg.color = col;
         _comboSlider.value = _comboVal;
-        _comboText.text = $"{1 + (_comboVal * 1.5f / _comboMaxValue):F2}x";
+        _comboText.text = $"{1 + (_comboVal * 4f / _comboMaxValue):F2}x";
         _comboText.color = col;
     }
     public IEnumerator CoGameloop()
     {
         while(true)
         {
-            SetMoney(Money + CPS * _glInterval);
+            SetMoney(Money + CPS * _glInterval * _prestigeMult);
+            _moneyTotal += CPS * _glInterval * _prestigeMult;
+            _statsTotalMoneyText.text = $"Total money: {MoneyFormat.GetFormat(_moneyTotal)}";
             yield return new WaitForSeconds(_glInterval);
         }
     }

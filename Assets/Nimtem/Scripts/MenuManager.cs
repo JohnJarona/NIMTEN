@@ -12,6 +12,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private RectTransform _clickParticleRoot;
     [SerializeField] private RectTransform _logoRect;
     [SerializeField] private RectTransform _btnRect;
+    [SerializeField] private RectTransform _canvasRect;
     public IEnumerator CoRandomClicks()
     {
         while (true)
@@ -32,10 +33,12 @@ public class MenuManager : MonoBehaviour
         _clickerImageBlink.DOFade(0,0.5f).SetEase(Ease.OutCirc);
 
         ClickParticle particle = GameObject.Instantiate(_clickParticlePrefab, _clickParticleRoot);
-        particle.transform.position = new Vector2(
-            Random.Range(_clickerVisual.position.x - _clickerVisual.sizeDelta.x/2f, _clickerVisual.position.x + _clickerVisual.sizeDelta.x/2f),
-            Random.Range(_clickerVisual.position.y - _clickerVisual.sizeDelta.y/2f, _clickerVisual.position.y + _clickerVisual.sizeDelta.y/2f));
-        particle.SetValue(Random.Range(1, 1000));
+        float csize = _canvasRect.localScale.x;
+        particle.transform.position = new Vector3(
+            Random.Range(_clickerVisual.position.x - _clickerVisual.sizeDelta.x/2f * csize , _clickerVisual.position.x + _clickerVisual.sizeDelta.x/2f * csize),
+            Random.Range(_clickerVisual.position.y - _clickerVisual.sizeDelta.y/2f * csize, _clickerVisual.position.y + _clickerVisual.sizeDelta.y/2f * csize),
+            0);
+        particle.SetValue(Random.Range(1f, 1000000000f));
     }
     public void Start()
     {
